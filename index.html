@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a0b2e">
+<title>Для тебя 💕</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #1a0b2e;
+    color: #fff;
+    user-select: none;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Фоновое градиентное свечение */
+  .bg-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255, 107, 157, 0.4), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(155, 89, 255, 0.4), transparent 50%),
+      linear-gradient(135deg, #1a0b2e 0%, #2d1b4e 50%, #1a0b2e 100%);
+    animation: bgShift 15s ease-in-out infinite;
+    z-index: 0;
+  }
+
+  @keyframes bgShift {
+    0%, 100% { filter: hue-rotate(0deg); }
+    50% { filter: hue-rotate(30deg); }
+  }
+
+  /* Сердечки, летящие на фоне */
+  .floating-hearts {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .floating-hearts span {
+    position: absolute;
+    bottom: -50px;
+    font-size: 20px;
+    opacity: 0;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.7; }
+    100% { transform: translateY(-110dvh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Экраны */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 2;
+    opacity: 0;
+    transform: scale(0.95);
+    pointer-events: none;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    text-align: center;
+  }
+  .screen.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  /* Экран 1: Приветствие */
+  .gift-box {
+    font-size: 96px;
+    animation: pulse 2s ease-in-out infinite;
+    cursor: pointer;
+    filter: drop-shadow(0 0 30px rgba(255, 107, 157, 0.8));
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  .title {
+    font-size: 28px;
+    font-weight: 700;
+    margin-top: 24px;
+    background: linear-gradient(90deg, #ff6b9d, #c084fc, #ff6b9d);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .subtitle {
+    font-size: 16px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+
+  .hint {
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 32px;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  /* Кнопка */
+  .btn {
+    margin-top: 32px;
+    padding: 16px 40px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #ff6b9d, #c084fc);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(255, 107, 157, 0.5);
+    transition: transform 0.2s;
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(0.95); }
+
+  /* Экран 2: Слайд-шоу */
+  .photo-frame {
+    width: min(85vw, 360px);
+    aspect-ratio: 3/4;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(255, 107, 157, 0.5);
+    border: 3px solid rgba(255,255,255,0.2);
+    position: relative;
+  }
+  .photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.5s;
+  }
+  .photo-caption {
+    margin-top: 24px;
+    font-size: 18px;
+    font-weight: 500;
+    color: #fff;
+    max-width: 90%;
+    line-height: 1.4;
+    min-height: 50px;
+  }
+  .dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transition: all 0.3s;
+  }
+  .dot.active {
+    background: #ff6b9d;
+    width: 24px;
+    border-radius: 4px;
+  }
+
+  /* Экран 3: Признание */
+  .love-letter {
+    max-width: 90%;
+    font-size: 17px;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.95);
+    text-align: center;
+    font-weight: 400;
+  }
+  .love-letter p { margin-bottom: 16px; }
+  .love-letter .highlight {
+    color: #ff6b9d;
+    font-weight: 700;
+    font-size: 20px;
+  }
+  .heart-big {
+    font-size: 64px;
+    margin-bottom: 20px;
+    animation: beat 1.2s ease-in-out infinite;
+  }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+
+  /* Финальный экран с конфетти */
+  .final-text {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.5;
+    background: linear-gradient(90deg, #ff6b9d, #ffd700, #ff6b9d);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s linear infinite;
+  }
+
+  /* Кнопка "назад/далее" */
+  .nav-btn {
+    position: absolute;
+    bottom: 40px;
+    right: 24px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s, background 0.2s;
+    z-index: 10;
+  }
+  .nav-btn:active { transform: scale(0.9); background: rgba(255,107,157,0.5); }
+
+  /* Конфетти */
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    z-index: 5;
+    pointer-events: none;
+    animation: confettiFall 3s linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-100dvh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100dvh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Прогресс-бар сверху */
+  .progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #ff6b9d, #c084fc);
+    transition: width 0.5s ease;
+    z-index: 20;
+    border-radius: 0 3px 3px 0;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bg-glow"></div>
+  <div class="floating-hearts" id="hearts"></div>
+  <div class="progress" id="progress" style="width: 0%"></div>
+
+  <!-- Экран 1: Приветствие -->
+  <section class="screen active" id="screen-0">
+    <div class="gift-box" id="giftBox">🎁</div>
+    <h1 class="title">Привет, родная 💕</h1>
+    <p class="subtitle">У меня для тебя кое-что особенное<br>Нажми на подарок ✨</p>
+    <p class="hint">или просто нажми «Открыть»</p>
+    <button class="btn" id="openBtn">Открыть подарок</button>
+  </section>
+
+  <!-- Экран 2: Слайд-шоу -->
+  <section class="screen" id="screen-1">
+    <div class="photo-frame">
+      <img id="slideImg" src="" alt="">
+    </div>
+    <p class="photo-caption" id="slideCaption"></p>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <!-- Экран 3: Признание -->
+  <section class="screen" id="screen-2">
+    <div class="heart-big">💗</div>
+    <div class="love-letter">
+      <p>Ты — самое прекрасное, что случилось со мной.</p>
+      <p>Каждый день с тобой — это маленькое чудо.</p>
+      <p class="highlight">Я люблю тебя ❤️</p>
+    </div>
+    <button class="btn" id="toFinal">Продолжить</button>
+  </section>
+
+  <!-- Экран 4: Финал -->
+  <section class="screen" id="screen-3">
+    <div class="heart-big">💖</div>
+    <h2 class="final-text">Спасибо, что ты есть.<br>Ты — моё всё ✨</h2>
+    <button class="btn" id="restart">Ещё раз 💫</button>
+  </section>
+
+  <button class="nav-btn" id="nextBtn" style="display: none;">›</button>
+</div>
+
+<script>
+  // ===== ДАННЫЕ (замени на свои!) =====
+  const PHOTOS = [
+    { src: 'photos/1.JPG', caption: 'Помнишь этот день? 😍' },
+    { src: 'photos/2.JPG', caption: 'Твоя улыбка — моё всё 💕' },
+    { src: 'photos/3.JPG', caption: 'Мы вместе — это счастье ✨' },
+    { src: 'photos/4.JPG', caption: 'Каждый момент с тобой бесценен 🌸' }
+  ];
+
+  // ===== СОСТОЯНИЕ =====
+  let currentScreen = 0;
+  let currentSlide = 0;
+  const totalScreens = 4;
+
+  const screens = document.querySelectorAll('.screen');
+  const progress = document.getElementById('progress');
+  const nextBtn = document.getElementById('nextBtn');
+  const slideImg = document.getElementById('slideImg');
+  const slideCaption = document.getElementById('slideCaption');
+  const dotsContainer = document.getElementById('dots');
+
+  // ===== ФОНОВЫЕ СЕРДЕЧКИ =====
+  function createFloatingHearts() {
+    const container = document.getElementById('hearts');
+    const emojis = ['💕', '💖', '💗', '💝', '✨', '🌸'];
+    for (let i = 0; i < 15; i++) {
+      const heart = document.createElement('span');
+      heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.animationDuration = (8 + Math.random() * 8) + 's';
+      heart.style.animationDelay = Math.random() * 8 + 's';
+      heart.style.fontSize = (14 + Math.random() * 20) + 'px';
+      container.appendChild(heart);
+    }
+  }
+  createFloatingHearts();
+
+  // ===== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ =====
+  function goToScreen(index) {
+    if (index < 0 || index >= totalScreens) return;
+    screens[currentScreen].classList.remove('active');
+    currentScreen = index;
+    screens[currentScreen].classList.add('active');
+    progress.style.width = ((currentScreen) / (totalScreens - 1) * 100) + '%';
+
+    // Управление кнопкой "далее"
+    if (currentScreen === 1) {
+      nextBtn.style.display = 'flex';
+      nextBtn.textContent = '›';
+    } else if (currentScreen === 2) {
+      nextBtn.style.display = 'none';
+    } else if (currentScreen === 3) {
+      nextBtn.style.display = 'none';
+    } else {
+      nextBtn.style.display = 'none';
+    }
+
+    // Инициализация слайдшоу
+    if (currentScreen === 1) {
+      currentSlide = 0;
+      renderSlide();
+      buildDots();
+    }
+    // Конфетти на финальном экране
+    if (currentScreen === 3) {
+      launchConfetti();
+    }
+  }
+
+  // ===== СЛАЙД-ШОУ =====
+  function renderSlide() {
+    const slide = PHOTOS[currentSlide];
+    slideImg.style.opacity = '0';
+    setTimeout(() => {
+      slideImg.src = slide.src;
+      slideImg.style.opacity = '1';
+      slideCaption.textContent = slide.caption;
+    }, 200);
+    updateDots();
+  }
+
+  function buildDots() {
+    dotsContainer.innerHTML = '';
+    PHOTOS.forEach((_, i) => {
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (i === 0 ? ' active' : '');
+      dot.addEventListener('click', () => {
+        currentSlide = i;
+        renderSlide();
+      });
+      dotsContainer.appendChild(dot);
+    });
+  }
+
+  function updateDots() {
+    const dots = dotsContainer.querySelectorAll('.dot');
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === currentSlide);
+    });
+  }
+
+  // ===== КОНФЕТТИ =====
+  function launchConfetti() {
+    const colors = ['#ff6b9d', '#c084fc', '#ffd700', '#ff8fab', '#a78bfa'];
+    for (let i = 0; i < 50; i++) {
+      setTimeout(() => {
+        const conf = document.createElement('div');
+        conf.className = 'confetti';
+        conf.style.left = Math.random() * 100 + '%';
+        conf.style.background = colors[Math.floor(Math.random() * colors.length)];
+        conf.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        conf.style.width = (6 + Math.random() * 8) + 'px';
+        conf.style.height = (6 + Math.random() * 8) + 'px';
+        conf.style.animationDuration = (2 + Math.random() * 2) + 's';
+        document.getElementById('app').appendChild(conf);
+        setTimeout(() => conf.remove(), 4000);
+      }, i * 50);
+    }
+  }
+
+  // ===== ОБРАБОТЧИКИ =====
+  document.getElementById('giftBox').addEventListener('click', () => goToScreen(1));
+  document.getElementById('openBtn').addEventListener('click', () => goToScreen(1));
+  document.getElementById('toFinal').addEventListener('click', () => goToScreen(3));
+  document.getElementById('restart').addEventListener('click', () => goToScreen(0));
+  nextBtn.addEventListener('click', () => {
+    if (currentScreen === 1) {
+      if (currentSlide < PHOTOS.length - 1) {
+        currentSlide++;
+        renderSlide();
+      } else {
+        goToScreen(2);
+      }
+    }
+  });
+
+  // Свайпы для слайд-шоу
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+
+  document.addEventListener('touchend', e => {
+    if (currentScreen !== 1) return;
+    const diff = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(diff) > 50) {
+      if (diff < 0 && currentSlide < PHOTOS.length - 1) {
+        currentSlide++;
+        renderSlide();
+      } else if (diff > 0 && currentSlide > 0) {
+        currentSlide--;
+        renderSlide();
+      }
+    }
+  }, { passive: true });
+
+  // Клик по фото — следующий слайд
+  document.querySelector('.photo-frame').addEventListener('click', () => {
+    if (currentSlide < PHOTOS.length - 1) {
+      currentSlide++;
+      renderSlide();
+    } else {
+      goToScreen(2);
+    }
+  });
+
+  // Начальный прогресс
+  progress.style.width = '0%';
+</script>
+</body>
+</html>
